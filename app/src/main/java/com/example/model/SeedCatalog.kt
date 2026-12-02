@@ -1,0 +1,311 @@
+package com.example.model
+
+import com.example.R
+
+object SeedCatalog {
+
+    private val farmPhones = mapOf(
+        "seed_load_1" to "9600433219",
+        "seed_bag_1" to "9842155670",
+        "seed_bag_2" to "9443188990",
+        "seed_load_2" to "9840965432",
+        "seed_hen_1" to "9842155670",
+        "seed_seval_1" to "9789411223",
+        "seed_chicks_1" to "9443188990",
+        "seed_eggs_1" to "9894577321"
+    )
+
+    fun phoneFor(listingId: String, fallbackPhone: String = "9842155670"): String =
+        farmPhones[listingId] ?: fallbackPhone.ifBlank { "9842155670" }
+
+    fun drawableForKey(key: String): Int? = when (key) {
+        "drawable:img_hen_siruvidai" -> R.drawable.img_hen_siruvidai
+        "drawable:img_aseel_rooster" -> R.drawable.img_aseel_rooster
+        "drawable:img_hen_load_bag" -> R.drawable.img_hen_load_bag
+        "drawable:img_chicks_eggs" -> R.drawable.img_chicks_eggs
+        else -> null
+    }
+
+    val sampleDrawableKeys = listOf(
+        "drawable:img_hen_load_bag",
+        "drawable:img_hen_siruvidai",
+        "drawable:img_aseel_rooster",
+        "drawable:img_chicks_eggs"
+    )
+
+    val curatedListings: List<PoultryListing> = listOf(
+        PoultryListing(
+            id = "seed_bag_1",
+            userId = "curated_selvam",
+            farmName = "Selvam Nattu Kozhi Farm",
+            villageTown = "Thisaiyanvilai",
+            district = "Tirunelveli",
+            title = "10-Hen Siruvidai Breathable Mesh Bag Pack (18 kg)",
+            category = ListingCategory.HENS_LOAD_BAG.id,
+            sellingMode = SellingMode.BAG.code,
+            breed = "Siruvidai (சிறுவிடை)",
+            weightText = "18 kg / bag",
+            ageText = "7 Months",
+            qtyAvailable = 14,
+            priceInr = 6500,
+            priceUnit = "/ bag",
+            birdsPerBag = 10,
+            bagWeightKg = 18.0,
+            bagType = "Breathable Mesh Bag",
+            birdsPerLoad = 0,
+            loadWeightKg = 0.0,
+            loadVehicleType = "",
+            transportIncluded = true,
+            vaccineInfo = "RDV & Lasota Done",
+            feedType = "Organic Grains & Greens",
+            description = "10 healthy free-range Siruvidai country hens packed per breathable woven mesh bag. Easy handling for retail shops & Sunday market traders.",
+            photoKeys = listOf(
+                "drawable:img_hen_load_bag",
+                "drawable:img_hen_siruvidai",
+                "drawable:img_aseel_rooster",
+                "drawable:img_chicks_eggs"
+            ),
+            distanceKm = 3.5,
+            verifiedFarm = true,
+            status = "ACTIVE"
+        ),
+        PoultryListing(
+            id = "seed_load_1",
+            userId = "curated_vaigai",
+            farmName = "Vaigai Integrated Poultry",
+            villageTown = "Vadipatti",
+            district = "Madurai",
+            title = "Tata Ace Full Load - 120 Nattu Kozhi Hens (210 kg)",
+            category = ListingCategory.HENS_LOAD_BAG.id,
+            sellingMode = SellingMode.LOAD.code,
+            breed = "Siruvidai & Peruvidai",
+            weightText = "210 kg load",
+            ageText = "6.5 Months",
+            qtyAvailable = 3,
+            priceInr = 72000,
+            priceUnit = "/ load",
+            birdsPerBag = 0,
+            bagWeightKg = 0.0,
+            bagType = "Ventilated Plastic Crates",
+            birdsPerLoad = 120,
+            loadWeightKg = 210.0,
+            loadVehicleType = "Tata Ace Mini Truck",
+            transportIncluded = true,
+            vaccineInfo = "Full Schedule Done",
+            feedType = "Azolla & Natural Grains",
+            description = "Full Tata Ace vehicle load (12 crates x 10 birds = 120 hens). Doorstep delivery across Madurai, Virudhunagar & Tirunelveli highways.",
+            photoKeys = listOf(
+                "drawable:img_hen_load_bag",
+                "drawable:img_hen_siruvidai",
+                "drawable:img_hen_load_bag",
+                "drawable:img_aseel_rooster"
+            ),
+            distanceKm = 22.0,
+            verifiedFarm = true,
+            status = "ACTIVE"
+        ),
+        PoultryListing(
+            id = "seed_bag_2",
+            userId = "curated_nellai",
+            farmName = "Nellai Organic Poultry",
+            villageTown = "Valliyoor",
+            district = "Tirunelveli",
+            title = "5-Bird Peruvidai Breeding Crate Bag (12.5 kg)",
+            category = ListingCategory.HENS_LOAD_BAG.id,
+            sellingMode = SellingMode.BAG.code,
+            breed = "Peruvidai (பெருவிடை)",
+            weightText = "12.5 kg / bag",
+            ageText = "8 Months",
+            qtyAvailable = 9,
+            priceInr = 4350,
+            priceUnit = "/ bag",
+            birdsPerBag = 5,
+            bagWeightKg = 12.5,
+            bagType = "Ventilated Crate Bag",
+            birdsPerLoad = 0,
+            loadWeightKg = 0.0,
+            loadVehicleType = "",
+            transportIncluded = false,
+            vaccineInfo = "RDV & Fowl Pox Done",
+            feedType = "Kambu, Solam & Greens",
+            description = "Heavy-weight 4 hens + 1 rooster breeding pack in ventilated crate bag. Ready for immediate farm starter.",
+            photoKeys = listOf(
+                "drawable:img_hen_siruvidai",
+                "drawable:img_hen_load_bag",
+                "drawable:img_aseel_rooster"
+            ),
+            distanceKm = 14.0,
+            verifiedFarm = true,
+            status = "ACTIVE"
+        ),
+        PoultryListing(
+            id = "seed_load_2",
+            userId = "curated_coastal",
+            farmName = "Coastal Bio Loaders",
+            villageTown = "Kudankulam",
+            district = "Tirunelveli",
+            title = "Bolero Pickup Load - 200 Country Hens (340 kg)",
+            category = ListingCategory.HENS_LOAD_BAG.id,
+            sellingMode = SellingMode.LOAD.code,
+            breed = "Mixed Native Kozhi",
+            weightText = "340 kg load",
+            ageText = "6 Months",
+            qtyAvailable = 2,
+            priceInr = 118000,
+            priceUnit = "/ load",
+            birdsPerBag = 0,
+            bagWeightKg = 0.0,
+            bagType = "20 Ventilated Crates",
+            birdsPerLoad = 200,
+            loadWeightKg = 340.0,
+            loadVehicleType = "Bolero Pickup Load",
+            transportIncluded = true,
+            vaccineInfo = "Completed",
+            feedType = "Herbal & Grain Mix",
+            description = "Wholesale Bolero pickup load for meat stalls, catering & hotel bulk buyers. Live weighbridge slip provided at farm gate.",
+            photoKeys = listOf(
+                "drawable:img_hen_load_bag",
+                "drawable:img_hen_siruvidai",
+                "drawable:img_chicks_eggs"
+            ),
+            distanceKm = 16.5,
+            verifiedFarm = true,
+            status = "ACTIVE"
+        ),
+        PoultryListing(
+            id = "seed_hen_1",
+            userId = "curated_selvam",
+            farmName = "Selvam Nattu Kozhi Farm",
+            villageTown = "Thisaiyanvilai",
+            district = "Tirunelveli",
+            title = "Pure Siruvidai Country Hens (Free Range)",
+            category = ListingCategory.NATTU_KOZHI.id,
+            sellingMode = SellingMode.SINGLE.code,
+            breed = "Siruvidai (சிறுவிடை)",
+            weightText = "1.8 kg",
+            ageText = "7 Months",
+            qtyAvailable = 24,
+            priceInr = 680,
+            priceUnit = "/ bird",
+            birdsPerBag = 0,
+            bagWeightKg = 0.0,
+            bagType = "",
+            birdsPerLoad = 0,
+            loadWeightKg = 0.0,
+            loadVehicleType = "",
+            transportIncluded = false,
+            vaccineInfo = "RDV & Lasota Done",
+            feedType = "Organic Grains & Greens",
+            description = "Pure native Siruvidai hens raised free-range in coconut grove. High immunity and rich country taste.",
+            photoKeys = listOf(
+                "drawable:img_hen_siruvidai",
+                "drawable:img_aseel_rooster",
+                "drawable:img_chicks_eggs",
+                "drawable:img_hen_load_bag"
+            ),
+            distanceKm = 4.1,
+            verifiedFarm = true,
+            status = "ACTIVE"
+        ),
+        PoultryListing(
+            id = "seed_seval_1",
+            userId = "curated_kattabomman",
+            farmName = "Kattabomman Aseel Breeders",
+            villageTown = "Radhapuram",
+            district = "Tirunelveli",
+            title = "Pure Tamil Aseel Kattu Seval (3.4 kg)",
+            category = ListingCategory.SEVAL_ASEEL.id,
+            sellingMode = SellingMode.SINGLE.code,
+            breed = "Kilimooku Aseel",
+            weightText = "3.4 kg",
+            ageText = "14 Months",
+            qtyAvailable = 4,
+            priceInr = 3200,
+            priceUnit = "/ bird",
+            birdsPerBag = 0,
+            bagWeightKg = 0.0,
+            bagType = "",
+            birdsPerLoad = 0,
+            loadWeightKg = 0.0,
+            loadVehicleType = "",
+            transportIncluded = false,
+            vaccineInfo = "Fowl Pox & RDV Done",
+            feedType = "Ragi, Almonds & Greens",
+            description = "Strong bone structure, sharp parrot beak (Kilimooku), active breeding rooster from pure Tamil lineage.",
+            photoKeys = listOf(
+                "drawable:img_aseel_rooster",
+                "drawable:img_hen_siruvidai",
+                "drawable:img_aseel_rooster"
+            ),
+            distanceKm = 8.2,
+            verifiedFarm = true,
+            status = "ACTIVE"
+        ),
+        PoultryListing(
+            id = "seed_chicks_1",
+            userId = "curated_nellai",
+            farmName = "Nellai Organic Hatchery",
+            villageTown = "Valliyoor",
+            district = "Tirunelveli",
+            title = "1-Month Vaccinated Siruvidai Chicks Batch",
+            category = ListingCategory.CHICKS.id,
+            sellingMode = SellingMode.SINGLE.code,
+            breed = "Siruvidai Chicks",
+            weightText = "320 g",
+            ageText = "30 Days",
+            qtyAvailable = 120,
+            priceInr = 115,
+            priceUnit = "/ chick",
+            birdsPerBag = 0,
+            bagWeightKg = 0.0,
+            bagType = "",
+            birdsPerLoad = 0,
+            loadWeightKg = 0.0,
+            loadVehicleType = "",
+            transportIncluded = false,
+            vaccineInfo = "7th & 21st Day Done",
+            feedType = "Starter Crumbs & Maize",
+            description = "Healthy 30-day brooded Nattu Kozhi chicks ready for farm release with high survival rate.",
+            photoKeys = listOf(
+                "drawable:img_chicks_eggs",
+                "drawable:img_hen_siruvidai"
+            ),
+            distanceKm = 14.0,
+            verifiedFarm = true,
+            status = "ACTIVE"
+        ),
+        PoultryListing(
+            id = "seed_eggs_1",
+            userId = "curated_pandian",
+            farmName = "Pandian Natural Farm",
+            villageTown = "Nanguneri",
+            district = "Tirunelveli",
+            title = "Fertile Country Hen Hatching Eggs (Adayal)",
+            category = ListingCategory.COUNTRY_EGGS.id,
+            sellingMode = SellingMode.SINGLE.code,
+            breed = "Peruvidai Cross",
+            weightText = "52 g / egg",
+            ageText = "Fresh (2 Days)",
+            qtyAvailable = 200,
+            priceInr = 18,
+            priceUnit = "/ egg",
+            birdsPerBag = 0,
+            bagWeightKg = 0.0,
+            bagType = "",
+            birdsPerLoad = 0,
+            loadWeightKg = 0.0,
+            loadVehicleType = "",
+            transportIncluded = false,
+            vaccineInfo = "Parent Flock Vaccinated",
+            feedType = "100% Free-Range",
+            description = "Fresh fertile brown country eggs suitable for both incubator hatching and daily nutrition.",
+            photoKeys = listOf(
+                "drawable:img_chicks_eggs",
+                "drawable:img_hen_siruvidai"
+            ),
+            distanceKm = 19.5,
+            verifiedFarm = true,
+            status = "ACTIVE"
+        )
+    )
+}

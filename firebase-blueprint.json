@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "PoultryListing": {
+      "title": "PoultryListing",
+      "description": "A poultry marketplace listing supporting retail birds, mesh bag packs, and vehicle hens loads.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "farmName": { "type": "string", "description": "Seller farm name" },
+        "villageTown": { "type": "string", "description": "Village or town location" },
+        "district": { "type": "string", "description": "District name" },
+        "title": { "type": "string", "description": "Listing title" },
+        "category": {
+          "type": "string",
+          "enum": ["Nattu Kozhi", "Seval / Aseel", "Hens Load & Bag", "Chicks", "Country Eggs", "Bulk Farm Lot"]
+        },
+        "sellingMode": {
+          "type": "string",
+          "enum": ["SINGLE", "BAG", "LOAD"]
+        },
+        "breed": { "type": "string" },
+        "weightText": { "type": "string" },
+        "ageText": { "type": "string" },
+        "qtyAvailable": { "type": "integer" },
+        "priceInr": { "type": "integer" },
+        "priceUnit": {
+          "type": "string",
+          "enum": ["/ bird", "/ kg", "/ bag", "/ load", "/ egg", "/ chick", "/ lot"]
+        },
+        "birdsPerBag": { "type": "integer" },
+        "bagWeightKg": { "type": "number" },
+        "bagType": { "type": "string" },
+        "birdsPerLoad": { "type": "integer" },
+        "loadWeightKg": { "type": "number" },
+        "loadVehicleType": { "type": "string" },
+        "transportIncluded": { "type": "boolean" },
+        "vaccineInfo": { "type": "string" },
+        "feedType": { "type": "string" },
+        "description": { "type": "string" },
+        "photoKeys": { "type": "array", "description": "Up to 15 photo keys or URIs" },
+        "distanceKm": { "type": "number" },
+        "verifiedFarm": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SOLD"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "farmName", "villageTown", "district", "title", "category",
+        "sellingMode", "breed", "weightText", "ageText", "qtyAvailable",
+        "priceInr", "priceUnit", "birdsPerBag", "bagWeightKg", "bagType",
+        "birdsPerLoad", "loadWeightKg", "loadVehicleType", "transportIncluded",
+        "vaccineInfo", "feedType", "description", "photoKeys", "distanceKm",
+        "verifiedFarm", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "FarmerProfile": {
+      "title": "FarmerProfile",
+      "description": "Private authenticated farmer profile and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "farmName": { "type": "string" },
+        "villageTown": { "type": "string" },
+        "phone": { "type": "string" },
+        "preferredLang": { "type": "string", "enum": ["en", "ta"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "farmName", "villageTown", "phone", "preferredLang", "createdAt", "updatedAt"]
+    },
+    "SavedListing": {
+      "title": "SavedListing",
+      "description": "A user-bookmarked poultry listing ID.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string" },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "savedAt"]
+    },
+    "BookingRecord": {
+      "title": "BookingRecord",
+      "description": "A buyer reservation for individual birds, mesh bags, or vehicle hens loads.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "listingId": { "type": "string" },
+        "listingTitle": { "type": "string" },
+        "farmName": { "type": "string" },
+        "sellingMode": { "type": "string", "enum": ["SINGLE", "BAG", "LOAD"] },
+        "quantity": { "type": "integer" },
+        "totalBirds": { "type": "integer" },
+        "totalWeightKg": { "type": "number" },
+        "totalPriceInr": { "type": "integer" },
+        "bookingUnit": { "type": "string" },
+        "pickupOrDelivery": { "type": "string", "enum": ["FARM_PICKUP", "FARM_DELIVERY"] },
+        "status": { "type": "string", "enum": ["CONFIRMED", "COMPLETED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "listingId", "listingTitle", "farmName", "sellingMode",
+        "quantity", "totalBirds", "totalWeightKg", "totalPriceInr",
+        "bookingUnit", "pickupOrDelivery", "status", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/PoultryListing" },
+      "description": "Marketplace listings created by authenticated farmers; active listings visible to signed-in buyers."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/FarmerProfile" },
+      "description": "Owner-only farmer profile including private phone number and language preference."
+    },
+    "/users/{userId}/saved/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedListing" },
+      "description": "Owner-only saved/wishlisted listing references."
+    },
+    "/users/{userId}/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRecord" },
+      "description": "Owner-only poultry, bag, and load reservation records."
+    }
+  }
+}

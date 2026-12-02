@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Henzhi - Nattu Kozhi & Poultry Marketplace</title>
+  <!-- Google Fonts: Inter & Noto Sans Tamil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Tamil', 'sans-serif'],
+          },
+          colors: {
+            farmGreen: '#15803D',
+            farmDarkGreen: '#166534',
+            farmLightGreen: '#DCFCE7',
+            roosterOrange: '#EA580C',
+            roosterDarkOrange: '#C2410C',
+            canvasBg: '#F8FAFC',
+            cardBorder: '#E2E8F0',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Hide scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    body {
+      background-color: #E2E8F0;
+      font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Centered Mobile App Viewport */
+    .mobile-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: #F8FAFC;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+    }
+
+    @media (min-width: 640px) {
+      .mobile-shell {
+        height: 94dvh;
+        margin-top: 3dvh;
+        border-radius: 30px;
+        border: 6px solid #0F172A;
+      }
+    }
+
+    /* Screen Transitions */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out forwards;
+    }
+
+    /* Strict Uniform 1:1 Image Container */
+    .uniform-square {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      background-color: #F1F5F9;
+    }
+    .uniform-square img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body class="antialiased text-slate-900 select-none">
+
+  <div id="app" class="mobile-shell">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden items-center gap-2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl max-w-[380px]">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toast-msg">Updated</span>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 1: HOME DISCOVERY FEED
+    ====================================================================== -->
+    <div id="view-home" class="flex-1 flex flex-col overflow-hidden">
+      
+      <!-- Sticky Top Header -->
+      <header class="bg-white border-b border-cardBorder px-3.5 pt-3 pb-2.5 shrink-0 z-20">
+        <!-- Brand & Language Row -->
+        <div class="flex items-center justify-between gap-2">
+          <!-- Custom Henzhi Wordmark + Rooster Emblem -->
+          <div onclick="resetAllFilters()" class="flex items-center gap-2 cursor-pointer">
+            <div class="w-9 h-9 rounded-xl bg-farmGreen flex items-center justify-center shadow-sm shrink-0">
+              <svg viewBox="0 0 36 36" class="w-6 h-6">
+                <!-- Rooster Comb & Stylized Bird Silhouette -->
+                <path d="M13 8c1.5-2.5 4-2.5 5 0 1.5-2 4-1.5 4.5 1 2-.5 3.5 1.5 2.5 3.5 2 1.5 2.5 5 0 7.5-2 2-4.5 3-6.5 6.5H12c0-4-2.5-6-3-9.5-.5-3.5 1.5-6.5 4-9z" fill="#FFFFFF"/>
+                <path d="M24 14l4.5 1.5L24 17.5z" fill="#EA580C"/>
+                <circle cx="21" cy="14" r="1.4" fill="#15803D"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-xl tracking-tight text-slate-900">Henzhi</span>
+                <span class="bg-farmLightGreen text-farmGreen text-[9px] font-extrabold px-1.5 py-0.5 rounded-md uppercase tracking-wider">TN Farm</span>
+              </div>
+              <p class="text-[10px] text-slate-500 -mt-0.5 font-medium" data-i18n="tagline">Direct Nattu Kozhi Market</p>
+            </div>
+          </div>
+
+          <!-- Right: 1-Tap Bilingual Toggle ("தமிழ் / EN") Only -->
+          <button onclick="toggleLanguage()" id="lang-toggle-btn" class="bg-emerald-50 hover:bg-emerald-100 active:scale-95 transition border border-emerald-200 text-farmGreen text-xs font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
+            <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+            <span id="lang-toggle-text">தமிழ் / EN</span>
+          </button>
+        </div>
+
+        <!-- Location & Radius Filter Pill -->
+        <div class="mt-2.5 flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-roosterOrange shrink-0"></i>
+            <span id="location-label" class="text-xs font-semibold text-slate-800 truncate">Thisaiyanvilai, Tirunelveli</span>
+          </div>
+          <select id="radius-select" onchange="changeRadius(this.value)" class="text-[11px] font-bold text-farmGreen bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-0.5 focus:outline-none cursor-pointer shrink-0">
+            <option value="10">10 km</option>
+            <option value="25" selected>25 km</option>
+            <option value="50">50 km</option>
+            <option value="999">All TN</option>
+          </select>
+        </div>
+
+        <!-- Search Input Bar -->
+        <div class="mt-2.5 relative">
+          <div class="flex items-center bg-canvasBg border border-slate-200 focus-within:border-farmGreen focus-within:ring-2 focus-within:ring-emerald-500/15 rounded-xl px-3 py-2 transition">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2 shrink-0"></i>
+            <input
+              id="search-input"
+              type="text"
+              oninput="handleSearch(this.value)"
+              placeholder="Search Nattu Kozhi, Siruvidai, Seval, Chicks..."
+              class="w-full text-xs text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none"
+            />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden text-slate-400 hover:text-slate-600">
+              <i data-lucide="x-circle" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Horizontal Category Filter Chips -->
+      <div class="bg-white border-b border-cardBorder px-3 py-2 shrink-0">
+        <div id="category-chips-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Scrollable Main Feed -->
+      <main id="home-feed-scroll" class="flex-1 overflow-y-auto no-scrollbar px-3 pt-3 pb-24">
+        
+        <!-- Farm Trust Banner -->
+        <div class="bg-gradient-to-r from-farmGreen to-emerald-700 rounded-2xl p-3.5 text-white mb-3.5 flex items-center justify-between shadow-sm">
+          <div class="space-y-1 max-w-[70%]">
+            <span class="inline-block bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full" data-i18n="zeroBrokerage">0% Commission • Direct Farmer</span>
+            <h2 class="text-sm font-extrabold leading-snug" data-i18n="heroTitle">Buy & Sell Pure Country Chicken Nearby</h2>
+            <p class="text-[11px] text-emerald-100" data-i18n="heroSub">Inspect up to 15 HD photos & call farmers directly</p>
+          </div>
+          <button onclick="openSellScreen()" class="bg-roosterOrange hover:bg-roosterDarkOrange active:scale-95 transition text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow-md shrink-0">
+            + <span data-i18n="sellBtnShort">Sell</span>
+          </button>
+        </div>
+
+        <!-- Feed Section Header -->
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600" id="feed-heading">Fresh Farm Listings</h3>
+          <span id="listing-count-badge" class="text-[11px] font-bold text-farmGreen bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">8 Birds</span>
+        </div>
+
+        <!-- Uniform 2-Column Product Grid -->
+        <div id="product-grid" class="grid grid-cols-2 gap-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="empty-feed-state" class="hidden flex-col items-center justify-center py-12 px-4 text-center bg-white rounded-2xl border border-cardBorder mt-2">
+          <div class="w-14 h-14 rounded-full bg-emerald-50 text-farmGreen flex items-center justify-center mb-3">
+            <i data-lucide="bird" class="w-7 h-7"></i>
+          </div>
+          <h4 class="text-sm font-bold text-slate-800" data-i18n="noBirdsTitle">No poultry listings found</h4>
+          <p class="text-xs text-slate-500 mt-1" data-i18n="noBirdsSub">Try expanding your distance radius or clearing filters.</p>
+          <button onclick="resetAllFilters()" class="mt-3.5 bg-farmGreen text-white text-xs font-bold px-4 py-2 rounded-xl" data-i18n="showAllBtn">Show All Listings</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 2: CATEGORIES DIRECTORY
+    ====================================================================== -->
+    <div id="view-categories" class="hidden flex-1 flex flex-col overflow-hidden">
+      <header class="bg-white border-b border-cardBorder px-4 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-extrabold text-base text-slate-900" data-i18n="browseCats">Poultry Categories</h2>
+          <p class="text-[11px] text-slate-500" data-i18n="browseCatsSub">Tap any category to filter nearby farms</p>
+        </div>
+        <button onclick="toggleLanguage()" class="bg-emerald-50 border border-emerald-200 text-farmGreen text-xs font-extrabold px-2.5 py-1 rounded-full">
+          தமிழ் / EN
+        </button>
+      </header>
+
+      <div id="categories-grid-list" class="flex-1 overflow-y-auto no-scrollbar p-3.5 pb-24 grid grid-cols-2 gap-3 content-start">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 3: SAVED / WISHLIST BIRDS
+    ====================================================================== -->
+    <div id="view-saved" class="hidden flex-1 flex flex-col overflow-hidden">
+      <header class="bg-white border-b border-cardBorder px-4 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-extrabold text-base text-slate-900" data-i18n="savedBirds">Saved Birds</h2>
+          <p class="text-[11px] text-slate-500" id="saved-subtitle">Shortlisted for quick call & booking</p>
+        </div>
+        <span id="saved-count-pill" class="bg-emerald-50 text-farmGreen text-xs font-extrabold px-2.5 py-1 rounded-full border border-emerald-200">0</span>
+      </header>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar p-3 pb-24">
+        <div id="saved-grid" class="grid grid-cols-2 gap-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <div id="empty-saved-state" class="hidden flex-col items-center justify-center py-16 px-6 text-center bg-white rounded-2xl border border-cardBorder mt-2">
+          <div class="w-16 h-16 rounded-full bg-orange-50 text-roosterOrange flex items-center justify-center mb-3">
+            <i data-lucide="heart" class="w-8 h-8"></i>
+          </div>
+          <h3 class="font-bold text-sm text-slate-900" data-i18n="noSavedTitle">No saved listings yet</h3>
+          <p class="text-xs text-slate-500 mt-1" data-i18n="noSavedSub">Tap the heart icon on any Nattu Kozhi or Seval card to save it here.</p>
+          <button onclick="switchMainTab('home')" class="mt-4 bg-farmGreen text-white text-xs font-bold px-5 py-2.5 rounded-xl" data-i18n="exploreMarket">Explore Market</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 4: FARMER PROFILE & MY LISTINGS
+    ====================================================================== -->
+    <div id="view-profile" class="hidden flex-1 flex flex-col overflow-hidden">
+      <header class="bg-white border-b border-cardBorder px-4 py-3.5 flex items-center justify-between shrink-0">
+        <h2 class="font-extrabold text-base text-slate-900" data-i18n="farmerProfile">Farmer Profile</h2>
+        <button onclick="openSellScreen()" class="bg-roosterOrange text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span data-i18n="newPost">New Post</span>
+        </button>
+      </header>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar p-3.5 pb-24 space-y-3.5">
+        <!-- Farm Identity Card -->
+        <div class="bg-white rounded-2xl p-4 border border-cardBorder shadow-2xs">
+          <div class="flex items-center gap-3">
+            <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-farmGreen text-white font-extrabold text-lg flex items-center justify-center shrink-0">
+              MP
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h3 class="font-extrabold text-sm text-slate-900 truncate">Murugan Poultry Farm</h3>
+                <span class="bg-emerald-50 text-farmGreen border border-emerald-200 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md flex items-center gap-0.5 shrink-0">
+                  ✓ Verified
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Thisaiyanvilai, Tirunelveli • +91 98421 55670</p>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-slate-100 text-center">
+            <div class="bg-slate-50 rounded-xl p-2">
+              <div id="stat-my-listings" class="text-base font-extrabold text-farmGreen">2</div>
+              <div class="text-[10px] font-semibold text-slate-500" data-i18n="activeAds">Active Ads</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2">
+              <div class="text-base font-extrabold text-slate-900">148</div>
+              <div class="text-[10px] font-semibold text-slate-500" data-i18n="buyerCalls">Buyer Calls</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2">
+              <div class="text-base font-extrabold text-roosterOrange">4.9 ★</div>
+              <div class="text-[10px] font-semibold text-slate-500" data-i18n="farmRating">Farm Rating</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- My Posted Listings -->
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2 px-0.5" data-i18n="myListings">My Farm Listings</h4>
+          <div id="my-listings-container" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SLIDE-OVER SCREEN A: PRODUCT DETAIL VIEW (15-PHOTO GALLERY)
+    ====================================================================== -->
+    <div id="screen-detail" class="hidden absolute inset-0 z-40 bg-canvasBg flex flex-col overflow-hidden animate-view">
+      <!-- Detail Top Header -->
+      <header class="bg-white border-b border-cardBorder px-3 py-2.5 flex items-center justify-between shrink-0">
+        <button onclick="closeDetail()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 active:scale-95 transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <span class="text-xs font-extrabold text-slate-800 truncate max-w-[210px]" id="detail-header-breed">Siruvidai Nattu Kozhi</span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="shareCurrentListing()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+          </button>
+          <button id="detail-wishlist-btn" onclick="toggleDetailWishlist()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+            <i data-lucide="heart" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Detail Body -->
+      <div id="detail-scroll-area" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+        
+        <!-- Multi-Photo Gallery Viewer (Supports up to 15 photos) -->
+        <div class="bg-slate-900 relative">
+          <div id="detail-swipe-zone" class="aspect-[4/3] w-full relative overflow-hidden flex items-center justify-center bg-slate-950">
+            <img id="detail-main-img" src="" alt="Bird Photo" onclick="openLightbox()" class="w-full h-full object-cover cursor-zoom-in transition-opacity duration-200" />
+            
+            <!-- Left / Right Gallery Arrows -->
+            <button onclick="prevDetailPhoto(event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center backdrop-blur-xs hover:bg-black/75 active:scale-90 transition">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button onclick="nextDetailPhoto(event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center backdrop-blur-xs hover:bg-black/75 active:scale-90 transition">
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Photo Counter Badge (e.g. 1 / 6) -->
+            <div class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+              <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span id="detail-photo-counter">1 / 6</span>
+            </div>
+
+            <!-- Tap to Zoom Pill -->
+            <button onclick="openLightbox()" class="absolute bottom-3 right-3 bg-white/95 text-slate-900 text-[11px] font-extrabold px-3 py-1 rounded-full shadow flex items-center gap-1 active:scale-95 transition">
+              <i data-lucide="maximize-2" class="w-3 h-3 text-farmGreen"></i>
+              <span data-i18n="tapToZoom">Tap to Zoom</span>
+            </button>
+          </div>
+
+          <!-- Horizontal Thumbnail Strip (Up to 15 photos) -->
+          <div id="detail-thumbnails" class="bg-slate-900 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar border-t border-slate-800">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Price & Title Card -->
+        <div class="bg-white p-4 border-b border-cardBorder">
+          <div class="flex items-center justify-between gap-2">
+            <span id="detail-category-badge" class="bg-emerald-50 text-farmGreen border border-emerald-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Nattu Kozhi</span>
+            <span id="detail-distance-text" class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+              <i data-lucide="map-pin" class="w-3 h-3 text-roosterOrange"></i> 3.5 km • Thisaiyanvilai
+            </span>
+          </div>
+
+          <h1 id="detail-title" class="text-base font-extrabold text-slate-900 mt-2 leading-snug">Pure Siruvidai Country Hen Pair (1.8 kg Avg)</h1>
+
+          <div class="mt-2.5 flex items-baseline justify-between">
+            <div>
+              <span id="detail-price" class="text-2xl font-extrabold text-farmGreen">₹650</span>
+              <span id="detail-unit" class="text-xs font-semibold text-slate-500"> / bird</span>
+            </div>
+            <span class="bg-orange-50 text-roosterOrange text-[11px] font-bold px-2.5 py-1 rounded-lg border border-orange-200" data-i18n="negotiableTag">Farm Gate Price</span>
+          </div>
+        </div>
+
+        <!-- Poultry Specifications Grid -->
+        <div class="bg-white p-4 mt-2.5 border-y border-cardBorder">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3" data-i18n="birdSpecs">Bird & Farm Specifications</h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-canvasBg border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold" data-i18n="specBreed">Breed / இனம்</div>
+              <div id="spec-breed-val" class="font-bold text-slate-800 mt-0.5">Siruvidai (சிறுவிடை)</div>
+            </div>
+            <div class="bg-canvasBg border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold" data-i18n="specWeight">Avg Weight / எடை</div>
+              <div id="spec-weight-val" class="font-bold text-slate-800 mt-0.5">1.8 kg</div>
+            </div>
+            <div class="bg-canvasBg border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold" data-i18n="specAge">Age / வயது</div>
+              <div id="spec-age-val" class="font-bold text-slate-800 mt-0.5">7 Months</div>
+            </div>
+            <div class="bg-canvasBg border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold" data-i18n="specStock">Available Stock</div>
+              <div id="spec-stock-val" class="font-bold text-farmGreen mt-0.5">18 Birds Ready</div>
+            </div>
+            <div class="bg-canvasBg border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold" data-i18n="specVaccine">Vaccination / தடுப்பூசி</div>
+              <div id="spec-vaccine-val" class="font-bold text-slate-800 mt-0.5">RDV & Lasota Done</div>
+            </div>
+            <div class="bg-canvasBg border border-slate-200/80 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400 font-semibold" data-i18n="specFeed">Feed Type / தீவனம்</div>
+              <div id="spec-feed-val" class="font-bold text-slate-800 mt-0.5">Free-Range & Grains</div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <div class="text-[11px] font-bold text-slate-700 mb-1" data-i18n="farmerNotes">Farmer Notes:</div>
+            <p id="detail-description" class="text-xs text-slate-600 leading-relaxed">
+              Healthy home-grown free-range Siruvidai country hens raised on natural grains, greens, and termite feed. Active and disease-free.
+            </p>
+          </div>
+        </div>
+
+        <!-- Seller Farm Card -->
+        <div class="bg-white p-4 mt-2.5 border-y border-cardBorder">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div id="detail-seller-avatar" class="w-11 h-11 rounded-2xl bg-farmGreen text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                SF
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="detail-seller-name" class="text-sm font-extrabold text-slate-900">Selvam Nattu Kozhi Farm</span>
+                  <i data-lucide="badge-check" class="w-4 h-4 text-farmGreen fill-emerald-100"></i>
+                </div>
+                <div id="detail-seller-loc" class="text-[11px] text-slate-500">Thisaiyanvilai • Member since 2022</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="bg-emerald-50 text-farmGreen text-[10px] font-extrabold px-2 py-0.5 rounded-md">98% Reply</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Action Bar: WhatsApp, Call Seller, Book Now -->
+      <div class="bg-white border-t border-cardBorder p-2.5 grid grid-cols-12 gap-2 shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+        <button onclick="contactWhatsApp()" class="col-span-4 bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>WhatsApp</span>
+        </button>
+        <button onclick="callSeller()" class="col-span-4 bg-white hover:bg-emerald-50 active:scale-95 transition text-farmGreen border-2 border-farmGreen font-extrabold text-xs py-3 rounded-xl flex items-center justify-center gap-1.5">
+          <i data-lucide="phone" class="w-4 h-4"></i>
+          <span data-i18n="callBtn">Call</span>
+        </button>
+        <button onclick="openBookingModal()" class="col-span-4 bg-roosterOrange hover:bg-roosterDarkOrange active:scale-95 transition text-white font-extrabold text-xs py-3 rounded-xl flex items-center justify-center gap-1 shadow-sm">
+          <span data-i18n="bookBtn">Book Now</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         FULL-SCREEN LIGHTBOX ZOOM MODAL (FOR INSPECTING UP TO 15 PHOTOS)
+    ====================================================================== -->
+    <div id="lightbox-modal" class="hidden absolute inset-0 z-[90] bg-black flex flex-col justify-between select-none">
+      <!-- Lightbox Top Bar -->
+      <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-b from-black/80 to-transparent text-white z-10">
+        <div class="flex items-center gap-2">
+          <span id="lightbox-counter" class="text-xs font-extrabold bg-white/15 px-3 py-1 rounded-full">1 / 6</span>
+          <span id="lightbox-zoom-level" class="text-[11px] font-bold text-emerald-400">1.0x</span>
+        </div>
+        <button onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Zoomable Image Viewport -->
+      <div id="lightbox-stage" class="flex-1 relative overflow-hidden flex items-center justify-center touch-none">
+        <img id="lightbox-img" src="" alt="Zoomed Bird" class="max-w-full max-h-full object-contain transition-transform duration-150 ease-out cursor-grab" />
+
+        <!-- Prev / Next Arrows -->
+        <button onclick="prevLightboxPhoto()" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center">
+          <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </button>
+        <button onclick="nextLightboxPhoto()" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center">
+          <i data-lucide="chevron-right" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <!-- Zoom Controls Bottom Bar -->
+      <div class="px-4 py-4 bg-gradient-to-t from-black/90 to-transparent flex flex-col items-center gap-3 z-10">
+        <p class="text-[11px] text-slate-300" data-i18n="zoomHint">Zoom in to inspect comb, feathers & legs clearly</p>
+        <div class="flex items-center gap-3 bg-white/15 backdrop-blur-md px-4 py-2 rounded-full border border-white/15">
+          <button onclick="adjustZoom(-0.5)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center font-bold">
+            <i data-lucide="zoom-out" class="w-4 h-4"></i>
+          </button>
+          <button onclick="resetZoom()" class="text-xs font-extrabold text-white px-3 py-1 rounded-full bg-farmGreen">
+            1x Reset
+          </button>
+          <button onclick="adjustZoom(0.5)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center font-bold">
+            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SLIDE-OVER SCREEN B: "+ SELL" MULTI-PHOTO POSTING FORM (UP TO 15 PHOTOS)
+    ====================================================================== -->
+    <div id="screen-sell" class="hidden absolute inset-0 z-50 bg-canvasBg flex flex-col overflow-hidden animate-view">
+      <!-- Sell Screen Header -->
+      <header class="bg-farmGreen text-white px-4 py-3 flex items-center justify-between shrink-0 shadow-xs">
+        <div class="flex items-center gap-2.5">
+          <button onclick="closeSellScreen()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 class="font-extrabold text-sm" data-i18n="sellScreenTitle">Post Your Bird / சரக்கு பதிவிடுக</h2>
+            <p class="text-[10px] text-emerald-100" data-i18n="sellScreenSub">Upload up to 15 photos • Free listing</p>
+          </div>
+        </div>
+        <span id="sell-photo-counter-pill" class="bg-white text-farmGreen text-xs font-extrabold px-2.5 py-1 rounded-full">0 / 15</span>
+      </header>
+
+      <!-- Sell Form Scroll Body -->
+      <form id="sell-form" onsubmit="submitNewListing(event)" class="flex-1 overflow-y-auto no-scrollbar p-3.5 pb-24 space-y-3.5">
+        
+        <!-- 15-Photo Upload Box -->
+        <div class="bg-white rounded-2xl p-3.5 border border-cardBorder space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900" data-i18n="uploadPhotosTitle">Bird Photos (Up to 15) *</h3>
+              <p class="text-[10px] text-slate-500" data-i18n="uploadPhotosSub">1st photo will be your Cover image</p>
+            </div>
+            <button type="button" onclick="addSampleFarmPhoto()" class="bg-emerald-50 hover:bg-emerald-100 text-farmGreen border border-emerald-200 text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span>+ Sample Photo</span>
+            </button>
+          </div>
+
+          <!-- Hidden File Picker -->
+          <input id="sell-file-input" type="file" accept="image/*" multiple onchange="handlePhotoFiles(event)" class="hidden" />
+
+          <!-- Photo Thumbnails Grid -->
+          <div id="sell-photos-grid" class="grid grid-cols-4 gap-2">
+            <!-- Add Photo Tile -->
+            <button type="button" onclick="document.getElementById('sell-file-input').click()" class="aspect-square rounded-xl border-2 border-dashed border-farmGreen/50 bg-emerald-50/50 hover:bg-emerald-50 flex flex-col items-center justify-center text-farmGreen gap-1 transition">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+              <span class="text-[10px] font-extrabold" data-i18n="addPhoto">Add Photo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bird Details Card -->
+        <div class="bg-white rounded-2xl p-3.5 border border-cardBorder space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-900 border-b border-slate-100 pb-2" data-i18n="birdDetailsHeading">Poultry Details</h3>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblCategory">Category *</label>
+            <select id="post-category" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-farmGreen focus:outline-none">
+              <option value="Nattu Kozhi">Nattu Kozhi (நாட்டுக்கோழி)</option>
+              <option value="Seval / Aseel">Seval / Aseel Rooster (சேவல்)</option>
+              <option value="Chicks">Chicks / Kunjugal (குஞ்சுகள்)</option>
+              <option value="Country Eggs">Country Eggs (நாட்டுக்கோழி முட்டை)</option>
+              <option value="Bulk Farm Lot">Bulk Farm Lot (மொத்த விற்பனை)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblTitle">Listing Title *</label>
+            <input id="post-title" type="text" required placeholder="e.g., Pure Siruvidai Nattu Kozhi Hens (1.8 kg)" class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-farmGreen focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblBreed">Breed / இனம் *</label>
+              <input id="post-breed" type="text" required placeholder="Siruvidai / Aseel" class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-farmGreen focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblWeight">Avg Weight (kg) *</label>
+              <input id="post-weight" type="text" required placeholder="e.g., 1.8 kg" class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-farmGreen focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblAge">Age / வயது *</label>
+              <input id="post-age" type="text" required placeholder="e.g., 6 Months" class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-farmGreen focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblQty">Quantity Available *</label>
+              <input id="post-qty" type="number" required min="1" placeholder="e.g., 12" class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-farmGreen focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblPrice">Price in ₹ *</label>
+              <input id="post-price" type="number" required min="1" placeholder="e.g., 650" class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-farmGreen focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblUnit">Price Per</label>
+              <select id="post-unit" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-farmGreen focus:outline-none">
+                <option value="/ bird">/ bird (ஒரு கோழி)</option>
+                <option value="/ kg">/ kg (கிலோ)</option>
+                <option value="/ egg">/ egg (முட்டை)</option>
+                <option value="/ chick">/ chick (குஞ்சு)</option>
+                <option value="/ lot">/ lot (மொத்தம்)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location & Contact Card -->
+        <div class="bg-white rounded-2xl p-3.5 border border-cardBorder space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-900 border-b border-slate-100 pb-2" data-i18n="sellerContactHeading">Location & Contact</h3>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblLocation">Village / Town *</label>
+              <input id="post-location" type="text" required value="Thisaiyanvilai" class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-farmGreen focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblPhone">Mobile Number *</label>
+              <input id="post-phone" type="tel" required value="9842155670" class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-farmGreen focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1" data-i18n="lblNotes">Description / Notes</label>
+            <textarea id="post-notes" rows="2" placeholder="Mention vaccination, feed type, or bulk transport availability..." class="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 focus:border-farmGreen focus:outline-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="w-full bg-roosterOrange hover:bg-roosterDarkOrange active:scale-[0.99] transition text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5"></i>
+          <span data-i18n="publishPostBtn">Publish Listing Now</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- =====================================================================
+         BOOKING CONFIRMATION MODAL
+    ====================================================================== -->
+    <div id="booking-modal" class="hidden absolute inset-0 z-[80] bg-black/60 flex items-end justify-center">
+      <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 animate-view">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="font-extrabold text-base text-slate-900" data-i18n="bookModalTitle">Reserve Birds from Farmer</h3>
+          <button onclick="closeBookingModal()" class="p-1 text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center gap-3">
+          <img id="book-modal-img" src="" alt="Bird" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+          <div class="min-w-0">
+            <div id="book-modal-title" class="text-xs font-extrabold text-slate-900 truncate">Siruvidai Nattu Kozhi</div>
+            <div id="book-modal-price" class="text-sm font-extrabold text-farmGreen mt-0.5">₹650 / bird</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <span class="text-xs font-bold text-slate-700" data-i18n="selectQty">Select Quantity:</span>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="changeBookQty(-1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-extrabold text-slate-800">-</button>
+            <span id="book-qty-val" class="text-sm font-extrabold text-slate-900 w-6 text-center">2</span>
+            <button type="button" onclick="changeBookQty(1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-extrabold text-slate-800">+</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-sm font-extrabold px-1">
+          <span class="text-slate-600" data-i18n="estTotal">Estimated Total:</span>
+          <span id="book-total-price" class="text-lg text-farmGreen">₹1,300</span>
+        </div>
+
+        <button onclick="confirmBooking()" class="w-full bg-farmGreen hover:bg-farmDarkGreen text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md" data-i18n="confirmBookBtn">
+          Confirm Farm Booking (Pay on Pickup)
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         FIXED BOTTOM NAVIGATION BAR (4 TABS + CENTERED "+ SELL" BUTTON)
+    ====================================================================== -->
+    <nav class="absolute bottom-0 inset-x-0 bg-white border-t border-cardBorder h-16 px-2 flex items-center justify-between z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
+      <!-- Tab 1: Home -->
+      <button onclick="switchMainTab('home')" id="tab-home" class="tab-item flex-1 flex flex-col items-center justify-center gap-0.5 text-farmGreen py-1">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-extrabold" data-i18n="navHome">Home</span>
+      </button>
+
+      <!-- Tab 2: Categories -->
+      <button onclick="switchMainTab('categories')" id="tab-categories" class="tab-item flex-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 py-1">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold" data-i18n="navCategories">Categories</span>
+      </button>
+
+      <!-- Center Prominent "+ Sell" Button (Safe padding, never clipped) -->
+      <div class="flex-1 flex flex-col items-center justify-center px-1">
+        <button onclick="openSellScreen()" class="bg-roosterOrange hover:bg-roosterDarkOrange active:scale-95 transition text-white font-extrabold text-xs px-3.5 py-2.5 rounded-2xl shadow-md flex items-center justify-center gap-1 whitespace-nowrap">
+          <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
+          <span data-i18n="navSell">Sell</span>
+        </button>
+      </div>
+
+      <!-- Tab 3: Saved -->
+      <button onclick="switchMainTab('saved')" id="tab-saved" class="tab-item relative flex-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 py-1">
+        <div class="relative">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+          <span id="nav-saved-dot" class="hidden absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-roosterOrange"></span>
+        </div>
+        <span class="text-[10px] font-bold" data-i18n="navSaved">Saved</span>
+      </button>
+
+      <!-- Tab 4: Profile -->
+      <button onclick="switchMainTab('profile')" id="tab-profile" class="tab-item flex-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 py-1">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold" data-i18n="navProfile">Profile</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: DATA, BILINGUAL ENGINE, 15-PHOTO GALLERY & ZOOM
+  ====================================================================== -->
+  <script>
+    // --- 1. BILINGUAL DICTIONARY (ENGLISH / TAMIL) ---
+    const I18N = {
+      en: {
+        tagline: 'Direct Nattu Kozhi Market',
+        zeroBrokerage: '0% Commission • Direct Farmer',
+        heroTitle: 'Buy & Sell Pure Country Chicken Nearby',
+        heroSub: 'Inspect up to 15 HD photos & call farmers directly',
+        sellBtnShort: 'Sell',
+        navHome: 'Home',
+        navCategories: 'Categories',
+        navSell: 'Sell',
+        navSaved: 'Saved',
+        navProfile: 'Profile',
+        noBirdsTitle: 'No poultry listings found',
+        noBirdsSub: 'Try expanding your distance radius or clearing filters.',
+        showAllBtn: 'Show All Listings',
+        browseCats: 'Poultry Categories',
+        browseCatsSub: 'Tap any category to filter nearby farms',
+        savedBirds: 'Saved Birds',
+        noSavedTitle: 'No saved listings yet',
+        noSavedSub: 'Tap the heart icon on any Nattu Kozhi or Seval card to save it here.',
+        exploreMarket: 'Explore Market',
+        farmerProfile: 'Farmer Profile',
+        newPost: 'New Post',
+        activeAds: 'Active Ads',
+        buyerCalls: 'Buyer Calls',
+        farmRating: 'Farm Rating',
+        myListings: 'My Farm Listings',
+        tapToZoom: 'Tap to Zoom',
+        negotiableTag: 'Farm Gate Price',
+        birdSpecs: 'Bird & Farm Specifications',
+        specBreed: 'Breed / இனம்',
+        specWeight: 'Avg Weight / எடை',
+        specAge: 'Age / வயது',
+        specStock: 'Available Stock',
+        specVaccine: 'Vaccination / தடுப்பூசி',
+        specFeed: 'Feed Type / தீவனம்',
+        farmerNotes: 'Farmer Notes:',
+        callBtn: 'Call',
+        bookBtn: 'Book Now',
+        zoomHint: 'Zoom in to inspect comb, feathers & legs clearly',
+        sellScreenTitle: 'Post Your Bird / சரக்கு பதிவிடுக',
+        sellScreenSub: 'Upload up to 15 photos • Free listing',
+        uploadPhotosTitle: 'Bird Photos (Up to 15) *',
+        uploadPhotosSub: '1st photo will be your Cover image',
+        addPhoto: 'Add Photo',
+        birdDetailsHeading: 'Poultry Details',
+        lblCategory: 'Category *',
+        lblTitle: 'Listing Title *',
+        lblBreed: 'Breed / இனம் *',
+        lblWeight: 'Avg Weight (kg) *',
+        lblAge: 'Age / வயது *',
+        lblQty: 'Quantity Available *',
+        lblPrice: 'Price in ₹ *',
+        lblUnit: 'Price Per',
+        sellerContactHeading: 'Location & Contact',
+        lblLocation: 'Village / Town *',
+        lblPhone: 'Mobile Number *',
+        lblNotes: 'Description / Notes',
+        publishPostBtn: 'Publish Listing Now',
+        bookModalTitle: 'Reserve Birds from Farmer',
+        selectQty: 'Select Quantity:',
+        estTotal: 'Estimated Total:',
+        confirmBookBtn: 'Confirm Farm Booking (Pay on Pickup)',
+        verifiedFarm: 'Verified Farm'
+      },
+      ta: {
+        tagline: 'நேரடி நாட்டுக்கோழி சந்தை',
+        zeroBrokerage: '0% கமிஷன் • நேரடி விவசாயி',
+        heroTitle: 'சுத்தமான நாட்டுக்கோழி & சேவல் வாங்குங்கள்',
+        heroSub: '15 போட்டோக்கள் வரை ஜூம் செய்து நேரடியாக பேசுங்கள்',
+        sellBtnShort: 'விற்க',
+        navHome: 'முகப்பு',
+        navCategories: 'வகைகள்',
+        navSell: 'விற்க',
+        navSaved: 'சேமித்தவை',
+        navProfile: 'சுயவிவரம்',
+        noBirdsTitle: 'பதிவுகள் எதுவும் இல்லை',
+        noBirdsSub: 'தூர அளவை (km) அதிகரித்து மீண்டும் தேடவும்.',
+        showAllBtn: 'அனைத்தையும் காட்டு',
+        browseCats: 'கோழி வகைகள்',
+        browseCatsSub: 'பண்ணை சரக்குகளை பார்க்க வகையை தேர்ந்தெடுக்கவும்',
+        savedBirds: 'சேமித்த கோழிகள்',
+        noSavedTitle: 'சேமித்த பதிவுகள் இல்லை',
+        noSavedSub: 'பிடித்த கோழி அல்லது சேவல் கார்டில் ஹார்ட் ஐகானை அழுத்தவும்.',
+        exploreMarket: 'சந்தையை பார்க்க',
+        farmerProfile: 'பண்ணையாளர் விவரம்',
+        newPost: 'புதிய பதிவு',
+        activeAds: 'பதிவுகள்',
+        buyerCalls: 'அழைப்புகள்',
+        farmRating: 'மதிப்பீடு',
+        myListings: 'எனது பண்ணை பதிவுகள்',
+        tapToZoom: 'ஜூம் செய்யவும்',
+        negotiableTag: 'பண்ணை நேரடி விலை',
+        birdSpecs: 'கோழி & பண்ணை விவரங்கள்',
+        specBreed: 'இனம்',
+        specWeight: 'சராசரி எடை',
+        specAge: 'வயது',
+        specStock: 'கையிருப்பு',
+        specVaccine: 'தடுப்பூசி',
+        specFeed: 'தீவனம்',
+        farmerNotes: 'விவசாயி குறிப்பு:',
+        callBtn: 'அழைக்க',
+        bookBtn: 'புக் செய்க',
+        zoomHint: 'கொண்டை, இறகு & கால்களை தெளிவாக ஜூம் செய்து பார்க்கவும்',
+        sellScreenTitle: 'சரக்கு பதிவிடுக (விற்பனை)',
+        sellScreenSub: '15 போட்டோக்கள் வரை பதிவேற்றலாம் • இலவசம்',
+        uploadPhotosTitle: 'கோழி போட்டோக்கள் (15 வரை) *',
+        uploadPhotosSub: 'முதல் போட்டோ முகப்பு படமாக வரும்',
+        addPhoto: 'போட்டோ சேர்',
+        birdDetailsHeading: 'கோழி விவரங்கள்',
+        lblCategory: 'வகை *',
+        lblTitle: 'தலைப்பு *',
+        lblBreed: 'இனம் (சிறுவிடை / பெருவிடை) *',
+        lblWeight: 'சராசரி எடை (kg) *',
+        lblAge: 'வயது *',
+        lblQty: 'மொத்த எண்ணிக்கை *',
+        lblPrice: 'விலை (₹) *',
+        lblUnit: 'விலை கணக்கு',
+        sellerContactHeading: 'ஊர் & தொடர்பு எண்',
+        lblLocation: 'ஊர் / நகரம் *',
+        lblPhone: 'மொபைல் எண் *',
+        lblNotes: 'கூடுதல் விவரங்கள்',
+        publishPostBtn: 'இப்போதே பதிவிடுக',
+        bookModalTitle: 'பண்ணையில் கோழி முன்பதிவு',
+        selectQty: 'எண்ணிக்கை தேர்வு:',
+        estTotal: 'மொத்த தொகை:',
+        confirmBookBtn: 'முன்பதிவை உறுதி செய்க',
+        verifiedFarm: 'சரிபார்க்கப்பட்ட பண்ணை'
+      }
+    };
+
+    const CATEGORY_LIST = [
+      { id: 'All', en: 'All', ta: 'அனைத்தும்', icon: 'sparkles', descEn: 'All country poultry & eggs', descTa: 'அனைத்து நாட்டுக்கோழி & முட்டைகள்' },
+      { id: 'Nattu Kozhi', en: 'Nattu Kozhi', ta: 'நாட்டுக்கோழி', icon: 'bird', descEn: 'Siruvidai & Peruvidai hens', descTa: 'சிறுவிடை & பெருவிடை கோழிகள்' },
+      { id: 'Seval / Aseel', en: 'Seval / Aseel', ta: 'சேவல்', icon: 'flame', descEn: 'Pure Aseel & Kattu Seval', descTa: 'அசல் அசீல் & கட்டு சேவல்கள்' },
+      { id: 'Chicks', en: 'Chicks', ta: 'குஞ்சுகள்', icon: 'egg', descEn: '1-day to 1-month vaccinated chicks', descTa: 'தடுப்பூசி போட்ட கோழி குஞ்சுகள்' },
+      { id: 'Country Eggs', en: 'Country Eggs', ta: 'நாட்டு முட்டை', icon: 'circle-dot', descEn: 'Fertile & organic brown eggs', descTa: 'அடை & சத்தான நாட்டு முட்டைகள்' },
+      { id: 'Bulk Farm Lot', en: 'Bulk Farm Lot', ta: 'மொத்த விற்பனை', icon: 'truck', descEn: '50+ birds wholesale farm lots', descTa: '50+ கோழிகள் மொத்த பண்ணை லாட்' }
+    ];
+
+    // Reliable Poultry Photography URLs (Wikimedia / Pexels / Unsplash direct photo assets with fallback)
+    const PHOTO_BANK = {
+      hen1: 'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=800&q=80',
+      hen2: 'https://images.unsplash.com/photo-1563281577-a7be47e20db9?auto=format&fit=crop&w=800&q=80',
+      rooster1: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=800&q=80',
+      rooster2: 'https://images.unsplash.com/photo-1612170153139-6f881ff067e0?auto=format&fit=crop&w=800&q=80',
+      chicks1: 'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=800&q=80',
+      chicks2: 'https://images.unsplash.com/photo-1598965675045-45c5e72c7d05?auto=format&fit=crop&w=800&q=80',
+      eggs1: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=800&q=80',
+      farmLot1: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=800&q=80'
+    };
+
+    const FALLBACK_IMG = 'https://placehold.co/600x600/15803D/FFFFFF?text=Henzhi+Farm';
+
+    // --- 2. SAMPLE LISTINGS (TIRUNELVELI, RADHAPURAM, VALLIYOOR, NANGUNERI, MADURAI) ---
+    let LISTINGS = [
+      {
+        id: 'hz1',
+        title: 'Pure Siruvidai Country Hens (Free Range)',
+        category: 'Nattu Kozhi',
+        breed: 'Siruvidai (சிறுவிடை)',
+        weight: '1.8 kg',
+        age: '7 Months',
+        qty: 24,
+        price: 680,
+        unit: '/ bird',
+        location: 'Thisaiyanvilai, Tirunelveli',
+        distanceKm: 3.5,
+        sellerName: 'Selvam Nattu Kozhi Farm',
+        phone: '9842155670',
+        verified: true,
+        isMine: true,
+        vaccine: 'RDV & Lasota Done',
+        feed: 'Organic Grains & Greens',
+        description: 'Pure native Siruvidai hens raised completely free-range in coconut grove. High immunity and best meat taste.',
+        photos: [PHOTO_BANK.hen1, PHOTO_BANK.hen2, PHOTO_BANK.farmLot1, PHOTO_BANK.eggs1, PHOTO_BANK.rooster1, PHOTO_BANK.hen1]
+      },
+      {
+        id: 'hz2',
+        title: 'Pure Tamil Aseel Kattu Seval (3.4 kg)',
+        category: 'Seval / Aseel',
+        breed: 'Kilimooku Aseel',
+        weight: '3.4 kg',
+        age: '14 Months',
+        qty: 4,
+        price: 3200,
+        unit: '/ bird',
+        location: 'Radhapuram, Tirunelveli',
+        distanceKm: 8.2,
+        sellerName: 'Kattabomman Aseel Breeders',
+        phone: '9789411223',
+        verified: true,
+        isMine: false,
+        vaccine: 'Fowl Pox & RDV Done',
+        feed: 'Ragi, Almonds & Greens',
+        description: 'Strong bone structure, sharp parrot beak (Kilimooku), active breed rooster from pure Tamil lineage.',
+        photos: [PHOTO_BANK.rooster1, PHOTO_BANK.rooster2, PHOTO_BANK.hen2, PHOTO_BANK.rooster1, PHOTO_BANK.farmLot1]
+      },
+      {
+        id: 'hz3',
+        title: '1-Month Vaccinated Siruvidai Chicks Batch',
+        category: 'Chicks',
+        breed: 'Siruvidai Chicks',
+        weight: '320 g',
+        age: '30 Days',
+        qty: 120,
+        price: 115,
+        unit: '/ chick',
+        location: 'Valliyoor, Tirunelveli',
+        distanceKm: 14.0,
+        sellerName: 'Nellai Organic Hatchery',
+        phone: '9443188990',
+        verified: true,
+        isMine: false,
+        vaccine: '7th & 21st Day Done',
+        feed: 'Starter Crumbs & Maize',
+        description: 'Healthy 30-day brooded Nattu Kozhi chicks ready for farm release. 100% survival rate guarantee.',
+        photos: [PHOTO_BANK.chicks1, PHOTO_BANK.chicks2, PHOTO_BANK.hen1, PHOTO_BANK.chicks1]
+      },
+      {
+        id: 'hz4',
+        title: 'Fertile Country Hen Hatching Eggs (Adayal)',
+        category: 'Country Eggs',
+        breed: 'Peruvidai Cross',
+        weight: '52 g / egg',
+        age: 'Fresh (2 Days)',
+        qty: 200,
+        price: 18,
+        unit: '/ egg',
+        location: 'Nanguneri, Tirunelveli',
+        distanceKm: 19.5,
+        sellerName: 'Pandian Natural Farm',
+        phone: '9894577321',
+        verified: true,
+        isMine: false,
+        vaccine: 'Parent Flock Vaccinated',
+        feed: '100% Free-Range',
+        description: 'Fresh fertile brown country eggs suitable for both incubator hatching and daily nutrition. Safe tray packing.',
+        photos: [PHOTO_BANK.eggs1, PHOTO_BANK.hen2, PHOTO_BANK.hen1, PHOTO_BANK.eggs1]
+      },
+      {
+        id: 'hz5',
+        title: 'Peruvidai Heavy Country Roosters & Hens',
+        category: 'Nattu Kozhi',
+        breed: 'Peruvidai (பெருவிடை)',
+        weight: '2.6 kg',
+        age: '8 Months',
+        qty: 15,
+        price: 920,
+        unit: '/ bird',
+        location: 'Thisaiyanvilai, Tirunelveli',
+        distanceKm: 4.1,
+        sellerName: 'Murugan Poultry Farm',
+        phone: '9842155670',
+        verified: true,
+        isMine: true,
+        vaccine: 'Completed',
+        feed: 'Kambu, Solam & Greens',
+        description: 'Heavy-weight Peruvidai birds ideal for functions, festivals, and breeding stock.',
+        photos: [PHOTO_BANK.hen2, PHOTO_BANK.rooster2, PHOTO_BANK.hen1, PHOTO_BANK.farmLot1, PHOTO_BANK.rooster1]
+      },
+      {
+        id: 'hz6',
+        title: 'Wholesale 80 Birds Nattu Kozhi Farm Lot',
+        category: 'Bulk Farm Lot',
+        breed: 'Mixed Native',
+        weight: '1.6 kg Avg',
+        age: '6 Months',
+        qty: 80,
+        price: 360,
+        unit: '/ kg',
+        location: 'Vadipatti, Madurai',
+        distanceKm: 42.0,
+        sellerName: 'Vaigai Integrated Farm',
+        phone: '9600433219',
+        verified: true,
+        isMine: false,
+        vaccine: 'Full Schedule Done',
+        feed: 'Azolla & Natural Grains',
+        description: 'Live weight wholesale batch for hotels, catering, and Sunday meat shops. Tempo transport available.',
+        photos: [PHOTO_BANK.farmLot1, PHOTO_BANK.hen1, PHOTO_BANK.hen2, PHOTO_BANK.rooster1, PHOTO_BANK.chicks1]
+      },
+      {
+        id: 'hz7',
+        title: 'Mayil Karuppu Aseel Breeding Pair',
+        category: 'Seval / Aseel',
+        breed: 'Mayil Aseel',
+        weight: '3.1 kg',
+        age: '12 Months',
+        qty: 2,
+        price: 4500,
+        unit: '/ lot',
+        location: 'Thirumangalam, Madurai',
+        distanceKm: 38.0,
+        sellerName: 'Meenakshi Aseel Panna',
+        phone: '9566812340',
+        verified: true,
+        isMine: false,
+        vaccine: 'RDV Boosted',
+        feed: 'Sprouted Grains & Greens',
+        description: 'Show-quality glossy black-green plumage Mayil Seval + matching hen pair.',
+        photos: [PHOTO_BANK.rooster2, PHOTO_BANK.rooster1, PHOTO_BANK.hen2, PHOTO_BANK.rooster2]
+      },
+      {
+        id: 'hz8',
+        title: 'Kadaknath Black Meat Country Hens',
+        category: 'Nattu Kozhi',
+        breed: 'Kadaknath (கருங்கோழி)',
+        weight: '1.5 kg',
+        age: '6.5 Months',
+        qty: 30,
+        price: 750,
+        unit: '/ bird',
+        location: 'Kudankulam, Tirunelveli',
+        distanceKm: 16.5,
+        sellerName: 'Coastal Bio Farm',
+        phone: '9840965432',
+        verified: true,
+        isMine: false,
+        vaccine: 'Completed',
+        feed: 'Herbal & Grain Mix',
+        description: 'Original jet-black Kadaknath medicinal poultry birds raised in clean coastal breeze.',
+        photos: [PHOTO_BANK.hen1, PHOTO_BANK.rooster2, PHOTO_BANK.eggs1, PHOTO_BANK.farmLot1]
+      }
+    ];
+
+    // --- 3. APPLICATION STATE ---
+    let state = {
+      lang: 'en', // 'en' or 'ta'
+      activeTab: 'home',
+      selectedCategory: 'All',
+      maxRadiusKm: 25,
+      searchQuery: '',
+      savedIds: ['hz1', 'hz2'],
+      activeDetailId: null,
+      detailPhotoIdx: 0,
+      lightboxZoom: 1,
+      lightboxPanX: 0,
+      lightboxPanY: 0,
+      sellUploadedPhotos: [],
+      bookQty: 2
+    };
+
+    const formatINR = (val) => '₹' + Number(val).toLocaleString('en-IN');
+
+    // --- 4. TOAST HELPER ---
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex', 'animate-pop');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex', 'animate-pop');
+      }, 2400);
+    }
+
+    // --- 5. BILINGUAL TOGGLE ENGINE ---
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'ta' : 'en';
+      applyTranslations();
+      renderCategoryChips();
+      renderHomeFeed();
+      renderCategoriesTab();
+      renderSavedTab();
+      renderProfileTab();
+      showToast(state.lang === 'ta' ? 'தமிழ் மொழி மாற்றப்பட்டது' : 'Switched to English');
+    }
+
+    function applyTranslations() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('search-input').placeholder = state.lang === 'ta'
+        ? 'நாட்டுக்கோழி, சிறுவிடை, சேவல், குஞ்சு தேடுக...'
+        : 'Search Nattu Kozhi, Siruvidai, Seval, Chicks...';
+    }
+
+    // --- 6. HOME SCREEN RENDERING ---
+    function renderCategoryChips() {
+      const container = document.getElementById('category-chips-container');
+      container.innerHTML = CATEGORY_LIST.map(cat => {
+        const active = state.selectedCategory === cat.id;
+        const label = state.lang === 'ta' ? cat.ta : cat.en;
+        return `
+          <button onclick="selectCategory('${cat.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0 transition border ${active ? 'bg-farmGreen text-white border-farmGreen shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50'}">
+            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+            <span>${label}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function getFilteredListings() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return LISTINGS.filter(item => {
+        const matchCat = state.selectedCategory === 'All' || item.category === state.selectedCategory;
+        const matchRadius = state.maxRadiusKm >= 999 || item.distanceKm <= state.maxRadiusKm;
+        const matchQuery = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.breed.toLowerCase().includes(q) ||
+          item.location.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return matchCat && matchRadius && matchQuery;
+      });
+    }
+
+    function createProductCardHTML(item) {
+      const isSaved = state.savedIds.includes(item.id);
+      const photoCount = item.photos.length;
+      const coverUrl = item.photos[0] || FALLBACK_IMG;
+      const verifiedText = state.lang === 'ta' ? 'சரிபார்க்கப்பட்டது' : 'Verified Farm';
+
+      return `
+        <article onclick="openDetail('${item.id}')" class="bg-white rounded-2xl border border-cardBorder overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-md transition cursor-pointer">
+          <div>
+            <!-- Strict Uniform 1:1 Image Container -->
+            <div class="uniform-square">
+              <img src="${coverUrl}" alt="${item.title}" onerror="this.src='${FALLBACK_IMG}'" />
+              
+              <!-- Top-Left Photo Count Pill (e.g., 1/6 📷) -->
+              <div class="absolute top-2 left-2 bg-black/70 backdrop-blur-xs text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1">
+                <span>1/${photoCount}</span>
+                <span>📷</span>
+              </div>
+
+              <!-- Top-Right Wishlist Heart Toggle -->
+              <button onclick="event.stopPropagation(); toggleSave('${item.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/95 shadow-xs flex items-center justify-center ${isSaved ? 'text-roosterOrange' : 'text-slate-400'} active:scale-90 transition">
+                <i data-lucide="heart" class="w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}"></i>
+              </button>
+
+              <!-- Bottom-Left Verified Badge -->
+              ${item.verified ? `
+                <div class="absolute bottom-2 left-2 bg-farmGreen/95 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1 shadow-2xs">
+                  <span>✓</span>
+                  <span>${verifiedText}</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Card Content -->
+            <div class="p-2.5 pb-1.5">
+              <!-- Breed & Weight Tag -->
+              <div class="inline-block bg-emerald-50 text-farmGreen text-[10px] font-extrabold px-2 py-0.5 rounded-md mb-1">
+                ${item.breed.split(' ')[0]} • ${item.weight}
+              </div>
+
+              <!-- Crisp 2-Line Title -->
+              <h4 class="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
+                ${item.title}
+              </h4>
+            </div>
+          </div>
+
+          <!-- Price & Distance Footer -->
+          <div class="px-2.5 pb-2.5 pt-1">
+            <div class="flex items-baseline gap-1">
+              <span class="text-sm font-extrabold text-slate-900">${formatINR(item.price)}</span>
+              <span class="text-[10px] font-semibold text-slate-500">${item.unit}</span>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] text-slate-500 mt-1 truncate">
+              <i data-lucide="map-pin" class="w-3 h-3 text-roosterOrange shrink-0"></i>
+              <span class="truncate">${item.distanceKm} km • ${item.location.split(',')[0]}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeFeed() {
+      const grid = document.getElementById('product-grid');
+      const emptyState = document.getElementById('empty-feed-state');
+      const countBadge = document.getElementById('listing-count-badge');
+      const items = getFilteredListings();
+
+      countBadge.textContent = state.lang === 'ta' ? `${items.length} பதிவுகள்` : `${items.length} Listings`;
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+        grid.innerHTML = items.map(createProductCardHTML).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function selectCategory(catId) {
+      state.selectedCategory = catId;
+      renderCategoryChips();
+      renderHomeFeed();
+    }
+
+    function changeRadius(val) {
+      state.maxRadiusKm = Number(val);
+      renderHomeFeed();
+      showToast(val >= 999 ? 'Showing All Tamil Nadu' : `Showing farms within ${val} km`);
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderHomeFeed();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleSearch('');
+    }
+
+    function resetAllFilters() {
+      state.selectedCategory = 'All';
+      state.maxRadiusKm = 999;
+      state.searchQuery = '';
+      document.getElementById

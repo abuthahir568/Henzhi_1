@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Henzhi</string>
+    <string name="app_tagline">Direct Nattu Kozhi, Load &amp; Bag Market</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_share">Share listing</string>
+    <string name="cd_favorite">Toggle saved listing</string>
+    <string name="cd_zoom">Zoom photo</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_add_photo">Add photos</string>
+</resources>

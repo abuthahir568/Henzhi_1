@@ -1,0 +1,219 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Helpers ---
+    function isValidListing(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.farmName is string && data.farmName.size() >= 2 && data.farmName.size() <= 80 &&
+             data.villageTown is string && data.villageTown.size() >= 2 && data.villageTown.size() <= 80 &&
+             data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+             data.category in ['Nattu Kozhi', 'Seval / Aseel', 'Hens Load & Bag', 'Chicks', 'Country Eggs', 'Bulk Farm Lot'] &&
+             data.sellingMode in ['SINGLE', 'BAG', 'LOAD'] &&
+             data.breed is string && data.breed.size() >= 2 && data.breed.size() <= 60 &&
+             data.weightText is string && data.weightText.size() >= 1 && data.weightText.size() <= 30 &&
+             data.ageText is string && data.ageText.size() >= 1 && data.ageText.size() <= 30 &&
+             data.qtyAvailable is int && data.qtyAvailable >= 1 && data.qtyAvailable <= 100000 &&
+             data.priceInr is int && data.priceInr >= 1 && data.priceInr <= 10000000 &&
+             data.priceUnit in ['/ bird', '/ kg', '/ bag', '/ load', '/ egg', '/ chick', '/ lot'] &&
+             data.birdsPerBag is int && data.birdsPerBag >= 0 && data.birdsPerBag <= 500 &&
+             data.bagWeightKg is number && data.bagWeightKg >= 0 && data.bagWeightKg <= 200 &&
+             data.bagType is string && data.bagType.size() <= 50 &&
+             data.birdsPerLoad is int && data.birdsPerLoad >= 0 && data.birdsPerLoad <= 10000 &&
+             data.loadWeightKg is number && data.loadWeightKg >= 0 && data.loadWeightKg <= 20000 &&
+             data.loadVehicleType is string && data.loadVehicleType.size() <= 50 &&
+             data.transportIncluded is bool &&
+             data.vaccineInfo is string && data.vaccineInfo.size() <= 80 &&
+             data.feedType is string && data.feedType.size() <= 80 &&
+             data.description is string && data.description.size() <= 600 &&
+             data.photoKeys is list && data.photoKeys.size() >= 1 && data.photoKeys.size() <= 15 &&
+             data.photoKeys[0] is string && data.photoKeys[0].size() <= 500 &&
+             data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 2000 &&
+             data.verifiedFarm is bool &&
+             data.status in ['ACTIVE', 'SOLD'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFarmerProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.farmName is string && data.farmName.size() >= 2 && data.farmName.size() <= 80 &&
+             data.villageTown is string && data.villageTown.size() >= 2 && data.villageTown.size() <= 80 &&
+             data.phone is string && data.phone.size() <= 20 &&
+             data.preferredLang in ['en', 'ta'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedListing(data) {
+      return data.listingId is string && isValidId(data.listingId) &&
+             data.savedAt is timestamp && data.savedAt <= request.time;
+    }
+
+    function isValidBookingRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.listingId is string && data.listingId.size() >= 1 && data.listingId.size() <= 128 &&
+             data.listingTitle is string && data.listingTitle.size() >= 2 && data.listingTitle.size() <= 120 &&
+             data.farmName is string && data.farmName.size() >= 2 && data.farmName.size() <= 80 &&
+             data.sellingMode in ['SINGLE', 'BAG', 'LOAD'] &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 10000 &&
+             data.totalBirds is int && data.totalBirds >= 1 && data.totalBirds <= 100000 &&
+             data.totalWeightKg is number && data.totalWeightKg >= 0 && data.totalWeightKg <= 50000 &&
+             data.totalPriceInr is int && data.totalPriceInr >= 1 && data.totalPriceInr <= 50000000 &&
+             data.bookingUnit is string && data.bookingUnit.size() >= 1 && data.bookingUnit.size() <= 20 &&
+             data.pickupOrDelivery in ['FARM_PICKUP', 'FARM_DELIVERY'] &&
+             data.status in ['CONFIRMED', 'COMPLETED', 'CANCELLED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- Collection Rules ---
+
+    match /listings/{listingId} {
+      allow get: if isSignedIn() && isValidId(listingId) &&
+                    (existing().status == 'ACTIVE' || existing().userId == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+                     (existing().status == 'ACTIVE' || existing().userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(listingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'farmName', 'villageTown', 'district', 'title', 'category',
+                         'sellingMode', 'breed', 'weightText', 'ageText', 'qtyAvailable',
+                         'priceInr', 'priceUnit', 'birdsPerBag', 'bagWeightKg', 'bagType',
+                         'birdsPerLoad', 'loadWeightKg', 'loadVehicleType', 'transportIncluded',
+                         'vaccineInfo', 'feedType', 'description', 'photoKeys', 'distanceKm',
+                         'verifiedFarm', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'farmName', 'villageTown', 'district', 'title', 'category',
+                         'sellingMode', 'breed', 'weightText', 'ageText', 'qtyAvailable',
+                         'priceInr', 'priceUnit', 'birdsPerBag', 'bagWeightKg', 'bagType',
+                         'birdsPerLoad', 'loadWeightKg', 'loadVehicleType', 'transportIncluded',
+                         'vaccineInfo', 'feedType', 'description', 'photoKeys', 'distanceKm',
+                         'verifiedFarm', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().status == 'ACTIVE' &&
+                       isValidListing(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(listingId) &&
+                       isValidListing(incoming()) &&
+                       existing().userId == request.auth.uid &&
+                       existing().status == 'ACTIVE' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                          incoming().status == 'SOLD') ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'qtyAvailable', 'priceInr', 'priceUnit', 'description',
+                           'birdsPerBag', 'bagWeightKg', 'birdsPerLoad', 'loadWeightKg',
+                           'transportIncluded', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isSignedIn() && isValidId(listingId) && existing().userId == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'farmName', 'villageTown', 'phone', 'preferredLang', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'farmName', 'villageTown', 'phone', 'preferredLang', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidFarmerProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidFarmerProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'farmName', 'villageTown', 'phone', 'preferredLang', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /saved/{savedId} {
+        allow get: if isOwner(userId) && isValidId(savedId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(savedId) &&
+                         incoming().keys().hasAll(['listingId', 'savedAt']) &&
+                         incoming().keys().hasOnly(['listingId', 'savedAt']) &&
+                         incoming().listingId == savedId &&
+                         isValidSavedListing(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(savedId);
+      }
+
+      match /bookings/{bookingId} {
+        allow get: if isOwner(userId) && isValidId(bookingId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(bookingId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'listingId', 'listingTitle', 'farmName', 'sellingMode',
+                           'quantity', 'totalBirds', 'totalWeightKg', 'totalPriceInr',
+                           'bookingUnit', 'pickupOrDelivery', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'listingId', 'listingTitle', 'farmName', 'sellingMode',
+                           'quantity', 'totalBirds', 'totalWeightKg', 'totalPriceInr',
+                           'bookingUnit', 'pickupOrDelivery', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().status == 'CONFIRMED' &&
+                         isValidBookingRecord(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(bookingId) &&
+                         isValidBookingRecord(incoming()) &&
+                         existing().status == 'CONFIRMED' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                         incoming().status in ['COMPLETED', 'CANCELLED'];
+
+        allow delete: if isOwner(userId) && isValidId(bookingId);
+      }
+    }
+  }
+}
